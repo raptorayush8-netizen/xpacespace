@@ -1,0 +1,29 @@
+# Netlify hosts the static frontend (public/) and proxies API + uploads to the backend.
+#
+# SETUP: replace YOUR-BACKEND-HOST (2 places) with your backend hostname, without https://
+#   e.g. xpacespace-api.onrender.com   (Render)  or  xpacespace-api.up.railway.app (Railway)
+# After deploying the backend, test: https://<your-site>.netlify.app/api/health -> {"ok": true, ...}
+#
+# If your Netlify "Base directory" is not set, this file (and public/) must be at the repo root.
+# When the repo root is the parent folder, set Base directory = placeholder-site in Netlify.
+
+[build]
+  publish = "public"
+
+[[headers]]
+  for = "/admin.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+# Reverse proxy: browser talks to Netlify origin, Netlify forwards to the Python backend.
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR-BACKEND-HOST/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/uploads/*"
+  to = "https://YOUR-BACKEND-HOST/uploads/:splat"
+  status = 200
+  force = true

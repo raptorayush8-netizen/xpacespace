@@ -1,0 +1,27 @@
+# Render Blueprint for the xpacespace backend (API + admin writes).
+# Netlify serves the static frontend and proxies /api/* and /uploads/* here (see netlify.toml).
+#
+# Persistent disks require a paid instance type (starter or higher). To try Render for free,
+# remove the `disk` block and the DATA_DIR env var below — content/uploads then reset on redeploy.
+#
+# If this file lives in a subfolder of the Git repo, set Render's "Root Directory" to that folder.
+
+services:
+  - type: web
+    name: xpacespace-api
+    runtime: python
+    plan: starter
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python server.py"
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DATA_DIR
+        value: /var/data
+      - key: ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: xpacespace-data
+      mountPath: /var/data
+      sizeGB: 1
